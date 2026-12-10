@@ -1,6 +1,6 @@
 {
   "name": "@emisso/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Descubre conectores, acciones y documentación pública de Emisso sin cuenta.",
   "homepage": "https://connect.emisso.ai/docs",
   "license": "MIT",

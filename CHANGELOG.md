@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Instalación documentada desde npm, con GitHub Releases como alternativa.
+- Actualización de versión y documentación de distribución; sin cambios en el código
+  de los comandos ni en el alcance público del CLI.
+- Se conserva el release 0.2.0 de GitHub y su archivo original.
+
 ## 0.2.0
 
 - CLI de discovery sin cuenta, API keys ni dependencias de runtime.

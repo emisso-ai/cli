@@ -1,8 +1,9 @@
 # Publicar una versión
 
 Este repositorio es la fuente del paquete `@emisso/cli`. Publicar el cliente no
-despliega el servicio ni modifica su catálogo público. El canal inicial de
-distribución es un tarball en GitHub Releases; no requiere publicar en npm.
+despliega el servicio ni modifica su catálogo público. La versión 0.2.0 se distribuyó
+por GitHub Releases. Desde 0.2.1, prepara el mismo paquete para npm y GitHub Releases;
+verifica ambos canales antes de anunciar la versión.
 
 ## Preparación y verificación
 
@@ -39,11 +40,18 @@ distribución es un tarball en GitHub Releases; no requiere publicar en npm.
 No reemplaces silenciosamente el asset de una versión ya publicada. Una corrección
 del contenido del paquete requiere una versión nueva.
 
-## Publicación futura en npm
+## Publicación en npm
 
 Los comandos por nombre, como `npx --package=@emisso/cli@<versión>`, sólo se anuncian
 después de comprobar que la versión existe en el registro npm. El workflow manual
 `Publish npm` está preparado para ese canal; no se activa al publicar un release.
+
+Un mantenedor autorizado puede publicar el tarball ya revisado con
+`npm publish <archivo.tgz> --access public` desde una sesión npm activa. No guardes
+credenciales en el repositorio. Conserva el inventario y verifica versión e integridad
+del archivo publicado; la instalación por nombre debe probarse sin autenticación,
+con configuración vacía y caché nueva. No anuncies provenance si esa publicación no
+lo generó. Para automatizar las siguientes versiones, configura el workflow OIDC.
 
 En npm, configura un trusted publisher para la organización GitHub `emisso-ai`,
 repositorio `cli`, workflow `publish.yml` y environment `npm`. Habilita publicación

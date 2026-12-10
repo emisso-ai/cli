@@ -11,25 +11,32 @@ dependencias de runtime ni scripts de instalación.
 ## Instalación
 
 Requiere Node.js 22.23.4 o posterior de la rama 22, o 24.22.1 o posterior de la rama 24.
-La distribución inicial está en [GitHub Releases](https://github.com/emisso-ai/cli/releases).
-La instalación desde la URL pública no requiere cuenta de GitHub ni de npm.
+La instalación y el uso de las fuentes públicas no requieren una cuenta de Emisso,
+npm ni GitHub.
 
 Para ejecutar una vez, sin instalación global:
 
 ```sh
-npx --yes --package=https://github.com/emisso-ai/cli/releases/download/v0.2.0/emisso-cli-0.2.0.tgz emisso search "puedo conectar Claude con SII"
+npx --yes --package=@emisso/cli@0.2.1 emisso search "puedo conectar Claude con SII"
 ```
 
 Para usar el comando `emisso`:
 
 ```sh
-npm install --global https://github.com/emisso-ai/cli/releases/download/v0.2.0/emisso-cli-0.2.0.tgz
+npm install --global @emisso/cli@0.2.1
 emisso --version
 emisso --help
 ```
 
-El nombre `@emisso/cli` aún no está publicado en el registro npm. Usa la URL del
-archivo de la versión; `npx` y `npm install` admiten esta distribución directamente.
+También puedes instalar el archivo de la versión desde
+[GitHub Releases](https://github.com/emisso-ai/cli/releases/tag/v0.2.1):
+
+```sh
+npx --yes --package=https://github.com/emisso-ai/cli/releases/download/v0.2.1/emisso-cli-0.2.1.tgz emisso --version
+npm install --global https://github.com/emisso-ai/cli/releases/download/v0.2.1/emisso-cli-0.2.1.tgz
+```
+
+Las notas de cada release incluyen el SHA-256 del archivo para comprobar su integridad.
 
 ## Recorrido de discovery
 
