@@ -1,0 +1,4 @@
+interface:
+  display_name: "Emisso Discovery"
+  short_description: "Explora integraciones de Emisso sin cuenta"
+  default_prompt: "Usa $emisso-discovery para investigar si Emisso permite la integración que necesito y citar sus requisitos y fuentes públicas."
