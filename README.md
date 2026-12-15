@@ -40,6 +40,29 @@ Las notas de cada release incluyen el SHA-256 del archivo para comprobar su inte
 
 ## Recorrido de discovery
 
+### Skill para agentes
+
+Instala la [skill oficial de discovery](skills/emisso-discovery/SKILL.md) en tu proyecto:
+
+```sh
+npx skills add emisso-ai/cli --skill emisso-discovery
+```
+
+El instalador permite elegir un agente compatible. La skill enseña a buscar con el
+CLI, leer las fuentes completas y comprobar requisitos y límites antes de responder.
+Consulta información pública sin cuenta; no conecta tus sistemas ni ejecuta acciones.
+Si el agente no tiene terminal, las instrucciones incluyen el recorrido por la
+documentación Markdown. El catálogo se consulta en producción, no se copia a la skill.
+
+Por ejemplo, después de instalarla: «Usa emisso-discovery para investigar si puedo
+conectar mi software con Previred y qué documentos están disponibles».
+
+La skill se distribuye desde este repositorio, con la misma licencia MIT. La instalación
+con `skills` y el uso del CLI son pasos distintos. La presencia en buscadores o
+directorios no implica que un agente la tenga instalada.
+
+### Comandos públicos
+
 ```sh
 emisso search "puedo conectar Claude con SII"
 emisso connectors list
