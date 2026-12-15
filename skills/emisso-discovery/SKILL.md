@@ -76,6 +76,9 @@ docs read legal/terminos
 
 Explain documented controls and conditions precisely. Do not infer certifications,
 guarantees, prices, or contractual commitments that the sources do not state.
+Check revision dates and distinguish declared controls, future milestones, and
+independent audit evidence. If a legal Markdown page is a summary, follow its
+canonical link to the full document before describing binding conditions.
 
 ## Keep the evidence visible
 
