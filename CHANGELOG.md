@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- `emisso postular <url>`: revisa el servidor MCP con el que una persona postula a trabajar
+  en Emisso. Sin nombre ni correo no envía nada a Emisso.
+- `emisso postular <url> --nombre --correo` postula y `emisso postular confirmar` valida el
+  código que llega al correo. Son los únicos comandos que envían datos.
+- Los comandos de discovery no cambian: siguen siendo GET públicos, sin credenciales.
+
 ## 0.2.1
 
 - Instalación documentada desde npm, con GitHub Releases como alternativa.

@@ -17,7 +17,8 @@ relevantes. No adjuntes credenciales, datos de clientes ni conversaciones privad
 Los tests usan contratos sintéticos y servidores locales. Conserva esa separación:
 una prueba automática no debe necesitar cuenta, datos propios ni servicios de pago.
 El CLI lee fuentes públicas y no debe añadir accesos autenticados ni ejecutar las
-acciones que describe.
+acciones que describe. `postular` es la única excepción que envía datos, y sólo los que
+la persona escribe para postular a un trabajo en Emisso.
 
 No dupliques el catálogo ni escribas respuestas fijas a preguntas de usuarios.
 Cuando una fuente no documente una capacidad, conserva esa incertidumbre. Para
