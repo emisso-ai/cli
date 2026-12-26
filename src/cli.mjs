@@ -3,7 +3,7 @@ import { CliError } from "./errors.mjs";
 import { VERSION, withContract } from "./contract.mjs";
 import { publicCatalog } from "./public-catalog.mjs";
 import { searchPublic } from "./search.mjs";
-import { confirmarPostulacion, postular } from "./postular.mjs";
+import { confirmarPostulacion, DATOS, postular } from "./postular.mjs";
 
 export const HELP = `Emisso CLI ${VERSION} — discovery público, sin cuenta
 
@@ -15,7 +15,10 @@ Uso:
   emisso docs list [--limit 50]
   emisso docs search <texto> [--limit 5]
   emisso docs read <ruta>
-  emisso postular <url-de-tu-mcp> [--nombre texto --correo texto] [--rol slug]
+  emisso postular <url-de-tu-mcp>
+  emisso postular <url-de-tu-mcp> --nombre texto --correo texto --carrera texto
+    --universidad texto --anio 4 --desde 2027-01-04 --jornada completa|parcial
+    [--enlace https://...] [--rol slug]
   emisso postular confirmar <id> --codigo 123456
   emisso help [--json]
   emisso --version [--json]
@@ -28,8 +31,10 @@ comandos de consulta y permite recibir ayuda y versión como JSON.
 
 postular es para trabajar en Emisso. Construye un servidor MCP que responda por ti,
 con las herramientas quien_soy, mostrar_proyecto y responder(pregunta). Con sólo la
-URL lo revisa desde tu equipo y no envía nada a Emisso. Con --nombre y --correo
-postula; el código que llega al correo la confirma.
+URL lo revisa desde tu equipo y no envía nada a Emisso. Con tus datos postula; el
+código que llega al correo la confirma. --anio es el año que cursas, --desde la fecha en
+que puedes empezar y --jornada completa significa tres meses en Santiago a tiempo
+completo. --enlace es opcional, hasta tres: GitHub, tu web, un proyecto o LinkedIn.
 
 Explora sin login ni API key. Salvo postular, el CLI sólo lee fuentes públicas con
 GET; no conecta cuentas, sincroniza, ejecuta acciones ni contiene demos. Los ejemplos documentados
@@ -64,14 +69,15 @@ function parse(args) {
   try {
     parsed = parseArgs({ args, strict: true, allowPositionals: true, tokens: true,
       options: {
-        ...Object.fromEntries(["query", "connector", "limit", "nombre", "correo", "rol", "codigo"].map((name) => [name, { type: "string" }])),
+        ...Object.fromEntries(["query", "connector", "limit", "nombre", "correo", "carrera", "universidad", "anio", "desde", "jornada", "rol", "codigo"].map((name) => [name, { type: "string" }])),
+        enlace: { type: "string", multiple: true },
         ...Object.fromEntries(["public", "help", "version", "example", "json"].map((name) => [name, { type: "boolean" }])),
       },
     });
   } catch { throw usage("Argumentos u opciones no válidos."); }
-  const flags = parsed.tokens.filter((token) => token.kind === "option");
+  const flags = parsed.tokens.filter((token) => token.kind === "option" && token.name !== "enlace");
   if (new Set(flags.map((token) => token.name)).size !== flags.length) throw usage("No repitas una opción.");
-  if (Object.values(parsed.values).some((value) => typeof value === "string" && !value.trim())) throw usage("Las opciones necesitan un valor no vacío.");
+  if (Object.values(parsed.values).flat().some((value) => typeof value === "string" && !value.trim())) throw usage("Las opciones necesitan un valor no vacío.");
   return parsed;
 }
 
@@ -139,8 +145,8 @@ export async function run(args, env = process.env) {
       command(parsed, ["codigo"], 3);
       return { envelope: await confirmarPostulacion({ id: positionals[2], codigo: values.codigo, env }) };
     }
-    command(parsed, ["nombre", "correo", "rol"], 2);
-    return { envelope: await postular({ url: action, nombre: values.nombre, correo: values.correo, rol: values.rol, env }) };
+    command(parsed, [...DATOS, "enlace", "rol"], 2);
+    return { envelope: await postular({ url: action, datos: values, env }) };
   }
   if (group === "docs") {
     if (action === "read") {

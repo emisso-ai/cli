@@ -109,12 +109,19 @@ Tu servidor usa Streamable HTTP, sin autenticación, y tiene tres herramientas:
 # Revisa el servidor desde tu equipo. No envía nada a Emisso y acepta http://localhost.
 npx @emisso/cli postular https://tu-dominio.dev/mcp
 # Postula. Llega un código a tu correo.
-npx @emisso/cli postular https://tu-dominio.dev/mcp --nombre "Tu nombre" --correo tu@correo.cl
+npx @emisso/cli postular https://tu-dominio.dev/mcp --nombre "Tu nombre" --correo tu@correo.cl \
+  --carrera "Ingeniería Civil en Computación" --universidad "Tu universidad" --anio 4 \
+  --desde 2027-01-04 --jornada completa --enlace https://github.com/tu-usuario
 # Confirma. Nuestro agente entrevista tu servidor.
 npx @emisso/cli postular confirmar <id> --codigo 123456
 ```
 
-Se envían tu nombre, tu correo, el rol y la dirección de tu servidor. Al confirmar, se
+`--anio` es el año que cursas y `--desde`, la fecha en que puedes empezar. `--jornada completa`
+significa tres meses en Santiago a tiempo completo; si puedes menos horas, usa `parcial`.
+`--enlace` es opcional y se repite hasta tres veces: GitHub, tu web, un proyecto o LinkedIn.
+No tener enlaces no descarta a nadie.
+
+Se envían esos datos, el rol y la dirección de tu servidor. Al confirmar, se
 guardan también las respuestas de la entrevista para evaluar tu postulación.
 
 ## Contratos públicos y ejemplos
