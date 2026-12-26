@@ -3,6 +3,7 @@ import { CliError } from "./errors.mjs";
 import { VERSION, withContract } from "./contract.mjs";
 import { publicCatalog } from "./public-catalog.mjs";
 import { searchPublic } from "./search.mjs";
+import { confirmarPostulacion, postular } from "./postular.mjs";
 
 export const HELP = `Emisso CLI ${VERSION} — discovery público, sin cuenta
 
@@ -14,6 +15,8 @@ Uso:
   emisso docs list [--limit 50]
   emisso docs search <texto> [--limit 5]
   emisso docs read <ruta>
+  emisso postular <url-de-tu-mcp> [--nombre texto --correo texto] [--rol slug]
+  emisso postular confirmar <id> --codigo 123456
   emisso help [--json]
   emisso --version [--json]
 
@@ -23,8 +26,13 @@ search, docs search y docs aceptan texto con o sin comillas; --query es alternat
 --public hace explícito el único modo disponible. --json mantiene JSON en los
 comandos de consulta y permite recibir ayuda y versión como JSON.
 
-Explora sin login ni API key. El CLI sólo lee fuentes públicas con GET; no conecta
-cuentas, sincroniza, ejecuta acciones ni contiene demos. Los ejemplos documentados
+postular es para trabajar en Emisso. Construye un servidor MCP que responda por ti,
+con las herramientas quien_soy, mostrar_proyecto y responder(pregunta). Con sólo la
+URL lo revisa desde tu equipo y no envía nada a Emisso. Con --nombre y --correo
+postula; el código que llega al correo la confirma.
+
+Explora sin login ni API key. Salvo postular, el CLI sólo lee fuentes públicas con
+GET; no conecta cuentas, sincroniza, ejecuta acciones ni contiene demos. Los ejemplos documentados
 se leen con --example: no se ejecutan ni se fabrican si la fuente no los publica.
 
 Busca con search, abre los contratos con actions describe y las guías con docs read
@@ -38,7 +46,8 @@ Variables:
   EMISSO_API_URL     Origen de las fuentes públicas; https://connect.emisso.ai por defecto.
                     Sólo se usa el origen de la URL. HTTPS, o HTTP en loopback para pruebas.
                     Las tres fuentes legal/* usan siempre www.emisso.ai.
-  EMISSO_TIMEOUT_MS  30000 por petición; entre 1 y 120000.
+  EMISSO_POSTULACIONES_URL  Destino de postular; https://www.emisso.ai por defecto.
+  EMISSO_TIMEOUT_MS  30000 por petición; entre 1 y 120000. El envío de postular espera 90000.
 
 Salida: JSON en stdout; errores JSON en stderr. Exit 0: consulta completada,
 incluida una búsqueda parcial señalada en meta.partial; 1: fuente/red; 2: uso/configuración.
@@ -55,7 +64,7 @@ function parse(args) {
   try {
     parsed = parseArgs({ args, strict: true, allowPositionals: true, tokens: true,
       options: {
-        ...Object.fromEntries(["query", "connector", "limit"].map((name) => [name, { type: "string" }])),
+        ...Object.fromEntries(["query", "connector", "limit", "nombre", "correo", "rol", "codigo"].map((name) => [name, { type: "string" }])),
         ...Object.fromEntries(["public", "help", "version", "example", "json"].map((name) => [name, { type: "boolean" }])),
       },
     });
@@ -99,7 +108,7 @@ export async function run(args, env = process.env) {
   const { values, positionals } = parsed;
   const [rawGroup, action] = positionals;
   if (values.help || rawGroup === "help") {
-    const publicGroup = ["search", "connectors", "actions", "tools", "docs"].includes(rawGroup);
+    const publicGroup = ["search", "connectors", "actions", "tools", "docs", "postular"].includes(rawGroup);
     command(parsed, ["help"], rawGroup === "help" ? 1 : publicGroup ? positionals.length : 0);
     return values.json ? { envelope: withContract({ data: { version: VERSION, help: HELP } }, "public") } : { help: HELP };
   }
@@ -125,6 +134,14 @@ export async function run(args, env = process.env) {
     command(parsed, ["example"], 3);
     return { envelope: await publicCatalog({ kind: "tool", id: toolId(positionals[2]), example: values.example, env }) };
   }
+  if (group === "postular") {
+    if (action === "confirmar") {
+      command(parsed, ["codigo"], 3);
+      return { envelope: await confirmarPostulacion({ id: positionals[2], codigo: values.codigo, env }) };
+    }
+    command(parsed, ["nombre", "correo", "rol"], 2);
+    return { envelope: await postular({ url: action, nombre: values.nombre, correo: values.correo, rol: values.rol, env }) };
+  }
   if (group === "docs") {
     if (action === "read") {
       command(parsed, [], 3);
@@ -140,5 +157,5 @@ export async function run(args, env = process.env) {
     const query = isSearch || parts.length || values.query !== undefined ? queryOf(parts, values.query) : undefined;
     return { envelope: await publicCatalog({ kind: "docs", query, limit: readLimit(values.limit, query ? 5 : 50), env }) };
   }
-  throw usage("Comando desconocido. Este CLI sólo permite discovery público.");
+  throw usage("Comando desconocido. Este CLI permite discovery público y postular a Emisso.");
 }

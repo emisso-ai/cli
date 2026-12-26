@@ -4,7 +4,7 @@ Consulta el catálogo de conectores, acciones y documentación pública de Emiss
 la terminal. Para personas y agentes como Claude Code, Codex o Cursor que necesitan
 entender qué datos pueden consultar desde su software o asistente de IA.
 
-No necesitas una cuenta ni API keys. El CLI sólo lee fuentes públicas: no conecta
+No necesitas una cuenta ni API keys. Salvo `postular`, el CLI sólo lee fuentes públicas: no conecta
 cuentas, sincroniza datos ni ejecuta acciones. Está escrito en JavaScript y no tiene
 dependencias de runtime ni scripts de instalación.
 
@@ -17,23 +17,23 @@ npm ni GitHub.
 Para ejecutar una vez, sin instalación global:
 
 ```sh
-npx --yes --package=@emisso/cli@0.2.1 emisso search "puedo conectar Claude con SII"
+npx --yes --package=@emisso/cli@0.3.0 emisso search "puedo conectar Claude con SII"
 ```
 
 Para usar el comando `emisso`:
 
 ```sh
-npm install --global @emisso/cli@0.2.1
+npm install --global @emisso/cli@0.3.0
 emisso --version
 emisso --help
 ```
 
 También puedes instalar el archivo de la versión desde
-[GitHub Releases](https://github.com/emisso-ai/cli/releases/tag/v0.2.1):
+[GitHub Releases](https://github.com/emisso-ai/cli/releases/tag/v0.3.0):
 
 ```sh
-npx --yes --package=https://github.com/emisso-ai/cli/releases/download/v0.2.1/emisso-cli-0.2.1.tgz emisso --version
-npm install --global https://github.com/emisso-ai/cli/releases/download/v0.2.1/emisso-cli-0.2.1.tgz
+npx --yes --package=https://github.com/emisso-ai/cli/releases/download/v0.3.0/emisso-cli-0.3.0.tgz emisso --version
+npm install --global https://github.com/emisso-ai/cli/releases/download/v0.3.0/emisso-cli-0.3.0.tgz
 ```
 
 Las notas de cada release incluyen el SHA-256 del archivo para comprobar su integridad.
@@ -92,6 +92,31 @@ Las búsquedas muestran cinco resultados por sección y los listados cincuenta.
 Las guías agrupan fragmentos por página y conservan las anclas en `excerpts`.
 `--connector` filtra acciones; no cambia la búsqueda textual de guías.
 
+## Postular a Emisso
+
+Para trabajar en Emisso, construye un servidor MCP que responda por ti y postúlalo desde
+tu agente. Las posiciones están en [Trabaja con nosotros](https://www.emisso.ai/trabaja-con-nosotros).
+
+Tu servidor usa Streamable HTTP, sin autenticación, y tiene tres herramientas:
+
+| Herramienta | Recibe | Devuelve |
+| --- | --- | --- |
+| `quien_soy` | Nada | Quién eres |
+| `mostrar_proyecto` | Nada | Un proyecto tuyo |
+| `responder` | `pregunta`, texto | Tu respuesta |
+
+```sh
+# Revisa el servidor desde tu equipo. No envía nada a Emisso y acepta http://localhost.
+npx @emisso/cli postular https://tu-dominio.dev/mcp
+# Postula. Llega un código a tu correo.
+npx @emisso/cli postular https://tu-dominio.dev/mcp --nombre "Tu nombre" --correo tu@correo.cl
+# Confirma. Nuestro agente entrevista tu servidor.
+npx @emisso/cli postular confirmar <id> --codigo 123456
+```
+
+Se envían tu nombre, tu correo, el rol y la dirección de tu servidor. Al confirmar, se
+guardan también las respuestas de la entrevista para evaluar tu postulación.
+
 ## Contratos públicos y ejemplos
 
 Las fichas muestran los schemas de entrada y salida publicados, permisos declarados,
@@ -143,7 +168,7 @@ se convierte en una lista vacía o una respuesta inventada.
 - Exit 0: consulta completada, incluida una búsqueda parcial identificada en metadata.
   Exit 1: error de fuente o red. Exit 2: uso o configuración inválida.
 - `next` contiene sugerencias de lectura; nunca se ejecutan automáticamente.
-- Sólo se envían GET a las fuentes públicas, sin Authorization ni cookies. Una variable
+- Salvo `postular`, sólo se envían GET a las fuentes públicas, sin Authorization ni cookies. Una variable
   de API key heredada del entorno no se lee ni se utiliza.
 - No se siguen redirecciones. HTTP sólo se admite en loopback para pruebas; URLs con
   credenciales, query o fragmento se rechazan. Respuestas limitadas a 16 MiB durante
@@ -152,7 +177,8 @@ se convierte en una lista vacía o una respuesta inventada.
 | Variable | Uso |
 | --- | --- |
 | `EMISSO_API_URL` | Origen público; por defecto `https://connect.emisso.ai`. Se usa sólo el origen, aunque la URL incluya una ruta. |
-| `EMISSO_TIMEOUT_MS` | Tiempo por petición, 30000 ms por defecto; de 1 a 120000. |
+| `EMISSO_POSTULACIONES_URL` | Destino de `postular`; por defecto `https://www.emisso.ai`. |
+| `EMISSO_TIMEOUT_MS` | Tiempo por petición, 30000 ms por defecto; de 1 a 120000. El envío de `postular` espera 90000 si no se define. |
 
 ## Verificación autónoma
 
