@@ -6,6 +6,8 @@ import { test } from "node:test";
 
 const bin = fileURLToPath(new URL("../bin/emisso.mjs", import.meta.url));
 const ID = "6f1c2a1e-7d0b-4c55-9a3e-2f5b8c1d4e6a";
+const DATOS = ["--nombre", "Ana Prueba", "--correo", "ana@example.com", "--carrera", "Informática", "--universidad", "U. de Prueba", "--anio", "4", "--desde", "2027-01-04", "--jornada", "completa"];
+const con = (opcion, valor) => DATOS.map((item, i) => (DATOS[i - 1] === opcion ? valor : item));
 const TOOLS = [
   { name: "quien_soy", inputSchema: { type: "object" } },
   { name: "mostrar_proyecto", inputSchema: { type: "object" } },
@@ -78,7 +80,7 @@ test("dice qué le falta al servidor", async (t) => {
 test("un servidor que no está listo no se postula aunque vengan los datos", async (t) => {
   const candidato = await mcp(t);
   const emisso = await servidor(t, (_req, res) => res.end("{}"));
-  const { code, output } = await run(["postular", candidato.origin, "--nombre", "Ana Prueba", "--correo", "ana@example.com"], { EMISSO_POSTULACIONES_URL: emisso.origin });
+  const { code, output } = await run(["postular", candidato.origin, ...DATOS, "--enlace", "https://github.com/ana", "--enlace", "https://ana.dev"], { EMISSO_POSTULACIONES_URL: emisso.origin });
   assert.equal(code, 1);
   assert.equal(output.error.code, "mcp_not_ready");
   assert.equal(emisso.requests.length, 0);
@@ -106,7 +108,9 @@ test("rechaza argumentos incompletos y direcciones inseguras antes de hacer red"
   const candidato = await mcp(t);
   for (const args of [
     ["postular"], ["postular", "tu-dominio"], ["postular", "http://example.com/mcp"], ["postular", "https://u:p@example.com/mcp"],
-    ["postular", candidato.origin, "--nombre", "Ana"], ["postular", candidato.origin, "--connector", "sii"],
+    ["postular", candidato.origin, "--nombre", "Ana", "--correo", "ana@example.com"], ["postular", candidato.origin, "--enlace", "https://ana.dev"],
+    ["postular", candidato.origin, ...con("--anio", "9")], ["postular", candidato.origin, ...con("--desde", "2027-02-30")], ["postular", candidato.origin, ...con("--jornada", "media")],
+    ["postular", candidato.origin, ...DATOS, "--enlace", "http://ana.dev"], ["postular", candidato.origin, ...DATOS, ...Array(4).fill(["--enlace", "https://ana.dev"]).flat()], ["postular", candidato.origin, "--connector", "sii"],
     ["postular", "confirmar", "no-es-un-id", "--codigo", "123456"], ["postular", "confirmar", ID], ["postular", "confirmar", ID, "--codigo", "12"],
   ]) assert.equal((await run(args)).code, 2, args.join(" "));
   assert.equal(candidato.requests.length, 0);

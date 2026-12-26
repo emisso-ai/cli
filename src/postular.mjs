@@ -2,7 +2,7 @@ import { CliError } from "./errors.mjs";
 import { CLIENT_NAME, nextCommand, shellArg, withContract } from "./contract.mjs";
 
 // El único comando que envía datos. La revisión del servidor ocurre desde este equipo, sin pasar por
-// Emisso; se envía algo sólo cuando la persona entrega su nombre y su correo.
+// Emisso; se envía algo sólo cuando la persona entrega todos sus datos.
 //
 // El sitio (repo emisso-web, src/features/postulaciones/contrato.ts) revisa lo mismo al recibir.
 
@@ -136,26 +136,54 @@ async function enviarASitio(ruta, cuerpo, env) {
   throw new CliError(texto(error.code, "application_rejected"), texto(error.message, `Emisso respondió HTTP ${response.status}.`), texto(error.suggested_fix, "Vuelve a intentarlo en unos minutos."), { exitCode: 1 });
 }
 
+export const DATOS = ["nombre", "correo", "carrera", "universidad", "anio", "desde", "jornada"];
+
+function enlaceValido(texto) {
+  let url;
+  try { url = new URL(texto); } catch { return false; }
+  return url.protocol === "https:" && !url.username && !url.password && texto.length <= 300;
+}
+
+function fechaValida(texto) {
+  const fecha = new Date(`${texto}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
+}
+
+function perfilDe({ carrera, universidad, anio, desde, jornada, enlace = [] }) {
+  const falla = (message, fix) => new CliError("invalid_arguments", message, fix);
+  if (!/^[1-8]$/.test(anio)) throw falla("El año de carrera no es válido.", "Usa --anio con un número entre 1 y 8.");
+  if (!fechaValida(desde)) throw falla("La fecha de inicio no es válida.", "Usa --desde con el formato AAAA-MM-DD.");
+  if (!["completa", "parcial"].includes(jornada)) throw falla("La jornada no es válida.", "Usa --jornada completa o --jornada parcial.");
+  if (enlace.length > 3 || !enlace.every(enlaceValido)) throw falla("Los enlaces no son válidos.", "Usa hasta tres --enlace con https://, o postula sin enlaces.");
+  return { carrera, universidad, anio: Number(anio), desde, jornada, enlaces: enlace };
+}
+
 const sobre = (data, next) => withContract({ data }, "application", next);
 
-export async function postular({ url: texto, nombre, correo, rol, env }) {
+export async function postular({ url: texto, datos, env }) {
   const url = direccion(texto);
-  if ((nombre === undefined) !== (correo === undefined)) throw new CliError("invalid_arguments", "Para postular faltan datos.", "Agrega --nombre y --correo, o quita ambos para sólo revisar tu servidor.");
+  const { nombre, correo, rol } = datos;
+  const faltan = DATOS.filter((name) => datos[name] === undefined);
+  const soloRevisar = faltan.length === DATOS.length && datos.enlace === undefined && rol === undefined;
+  if (faltan.length && !soloRevisar) throw new CliError("invalid_arguments", "Para postular faltan datos.", `Agrega ${faltan.map((name) => `--${name}`).join(", ")}, o deja sólo la URL para revisar tu servidor.`);
+  const perfil = soloRevisar ? undefined : perfilDe(datos);
   const herramientas = await listarHerramientas(url, espera(env));
   const problemas = problemasDe(herramientas);
   // Emisso se conecta desde internet: un servidor local se puede revisar, pero no postular.
   if (enLoopback(url)) problemas.push("El servidor es local. Publícalo con HTTPS para postular.");
   const revision = { servidor: url.href, herramientas: herramientas.map((tool) => tool.name), listo: problemas.length === 0, problemas };
 
-  if (nombre === undefined) {
-    const comando = `npx @emisso/cli postular ${shellArg(url.href)} --nombre '<nombre>' --correo '<correo>'`;
+  if (soloRevisar) {
+    const comando = `npx @emisso/cli postular ${shellArg(url.href)} --nombre '<nombre>' --correo '<correo>' --carrera '<carrera>' --universidad '<universidad>' --anio '<1 a 8>' --desde '<AAAA-MM-DD>' --jornada '<completa o parcial>'`;
     return sobre({ ...revision, enviado: false,
-      se_enviara: ["nombre", "correo", "rol", "dirección de tu servidor MCP"],
+      se_enviara: ["nombre", "correo", "carrera", "universidad", "año que cursas", "fecha de inicio", "jornada", "rol", "dirección de tu servidor MCP", "enlaces, si los agregas"],
+      opcional: "--enlace https://..., hasta tres veces: GitHub, web, un proyecto o LinkedIn. No tener enlaces no descarta a nadie.",
+      jornada: "completa: tres meses en Santiago a tiempo completo. parcial: menos horas.",
       despues: "Llega un código a tu correo. Al confirmarlo, el agente de Emisso entrevista tu servidor y se guardan tus datos y sus respuestas para evaluar tu postulación.",
-    }, problemas.length ? [] : [nextCommand(comando, "Postular. Pide antes a la persona su nombre, su correo y su aprobación.")]);
+    }, problemas.length ? [] : [nextCommand(comando, "Postular. Pide antes a la persona sus datos y su aprobación. No los inventes ni los supongas.")]);
   }
   if (problemas.length) throw new CliError("mcp_not_ready", problemas.join(" "), "Corrige tu servidor y vuelve a revisarlo con emisso postular <url>.", { exitCode: 1 });
-  const data = await enviarASitio("/api/postulaciones", { mcp_url: url.href, nombre, correo, ...(rol ? { rol } : {}) }, env);
+  const data = await enviarASitio("/api/postulaciones", { mcp_url: url.href, nombre, correo, perfil, ...(rol ? { rol } : {}) }, env);
   return sobre({ ...revision, enviado: true, id: data.id, correo: data.correo, rol: data.rol, estado: "por_confirmar" },
     [nextCommand(`npx @emisso/cli postular confirmar ${shellArg(data.id)} --codigo '<código>'`, "Confirmar con el código de 6 dígitos que llegó al correo de la persona.")]);
 }
