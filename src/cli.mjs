@@ -33,8 +33,8 @@ postular es para trabajar en Emisso. Construye un servidor MCP que responda por 
 con las herramientas quien_soy, mostrar_proyecto y responder(pregunta). Con sólo la
 URL lo revisa desde tu equipo y no envía nada a Emisso. Con tus datos postula; el
 código que llega al correo la confirma. --anio es el año que cursas, --desde la fecha en
-que puedes empezar y --jornada completa significa tres meses en Santiago a tiempo
-completo. --enlace es opcional, hasta tres: GitHub, tu web, un proyecto o LinkedIn.
+que puedes empezar. La práctica es de jornada completa, tres meses en Santiago: usa
+--jornada parcial sólo si no puedes a tiempo completo. --enlace es opcional, hasta tres: GitHub, tu web, un proyecto o LinkedIn.
 
 Explora sin login ni API key. Salvo postular, el CLI sólo lee fuentes públicas con
 GET; no conecta cuentas, sincroniza, ejecuta acciones ni contiene demos. Los ejemplos documentados

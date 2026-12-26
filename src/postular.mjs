@@ -178,7 +178,7 @@ export async function postular({ url: texto, datos, env }) {
     return sobre({ ...revision, enviado: false,
       se_enviara: ["nombre", "correo", "carrera", "universidad", "año que cursas", "fecha de inicio", "jornada", "rol", "dirección de tu servidor MCP", "enlaces, si los agregas"],
       opcional: "--enlace https://..., hasta tres veces: GitHub, web, un proyecto o LinkedIn. No tener enlaces no descarta a nadie.",
-      jornada: "completa: tres meses en Santiago a tiempo completo. parcial: menos horas.",
+      jornada: "La práctica es de jornada completa, tres meses en Santiago. parcial avisa que no puedes a tiempo completo; no hay cupos parciales.",
       despues: "Llega un código a tu correo. Al confirmarlo, el agente de Emisso entrevista tu servidor y se guardan tus datos y sus respuestas para evaluar tu postulación.",
     }, problemas.length ? [] : [nextCommand(comando, "Postular. Pide antes a la persona sus datos y su aprobación. No los inventes ni los supongas.")]);
   }

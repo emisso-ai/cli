@@ -116,8 +116,8 @@ npx @emisso/cli postular https://tu-dominio.dev/mcp --nombre "Tu nombre" --corre
 npx @emisso/cli postular confirmar <id> --codigo 123456
 ```
 
-`--anio` es el año que cursas y `--desde`, la fecha en que puedes empezar. `--jornada completa`
-significa tres meses en Santiago a tiempo completo; si puedes menos horas, usa `parcial`.
+`--anio` es el año que cursas y `--desde`, la fecha en que puedes empezar. La práctica es
+de jornada completa, tres meses en Santiago: usa `--jornada parcial` sólo si no puedes a tiempo completo.
 `--enlace` es opcional y se repite hasta tres veces: GitHub, tu web, un proyecto o LinkedIn.
 No tener enlaces no descarta a nadie.
 
